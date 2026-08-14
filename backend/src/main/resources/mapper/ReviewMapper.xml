@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.backend.mapper.ReviewMapper">
+    <resultMap id="ReviewResultMap" type="org.example.backend.entity.Review">
+        <id property="reviewId" column="review_id"/>
+        <result property="rating" column="rating"/>
+        <result property="comment" column="comment"/>
+        <result property="createTime" column="created_at"/>
+        <association property="order" javaType="org.example.backend.entity.Order">
+            <id property="orderId" column="order_id"/>
+            <association property="task" javaType="org.example.backend.entity.Task">
+                <result property="title" column="task_title"/>
+            </association>
+        </association>
+        <association property="sender" javaType="org.example.backend.entity.User">
+            <id property="userId" column="reviewer_id"/>
+            <result property="nickname" column="reviewer_nickname"/>
+        </association>
+        <association property="receiver" javaType="org.example.backend.entity.User">
+            <id property="userId" column="target_user_id"/>
+            <result property="nickname" column="target_nickname"/>
+        </association>
+    </resultMap>
+
+    <insert id="insert" parameterType="org.example.backend.entity.Review"
+            useGeneratedKeys="true" keyProperty="reviewId" keyColumn="review_id">
+        INSERT INTO review (order_id, reviewer_id, target_user_id, rating, comment)
+        VALUES (#{order.orderId}, #{sender.userId}, #{receiver.userId}, #{rating}, #{comment})
+    </insert>
+
+    <select id="findByOrderIdAndReviewerId" resultMap="ReviewResultMap">
+        SELECT r.review_id, r.order_id, r.reviewer_id, r.target_user_id, r.rating, r.comment, r.created_at,
+               reviewer.nickname AS reviewer_nickname,
+               target.nickname AS target_nickname,
+               t.title AS task_title
+        FROM review r
+        JOIN users reviewer ON reviewer.user_id = r.reviewer_id
+        JOIN users target ON target.user_id = r.target_user_id
+        JOIN task_order o ON o.order_id = r.order_id
+        JOIN task t ON t.task_id = o.task_id
+        WHERE r.order_id = #{orderId} AND r.reviewer_id = #{reviewerId}
+    </select>
+
+    <select id="findByTargetUserId" resultMap="ReviewResultMap">
+        SELECT r.review_id, r.order_id, r.reviewer_id, r.target_user_id, r.rating, r.comment, r.created_at,
+               reviewer.nickname AS reviewer_nickname,
+               target.nickname AS target_nickname,
+               t.title AS task_title
+        FROM review r
+        JOIN users reviewer ON reviewer.user_id = r.reviewer_id
+        JOIN users target ON target.user_id = r.target_user_id
+        JOIN task_order o ON o.order_id = r.order_id
+        JOIN task t ON t.task_id = o.task_id
+        WHERE r.target_user_id = #{targetUserId}
+        ORDER BY r.created_at DESC
+    </select>
+</mapper>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.backend.mapper.NotificationMapper">
+    <resultMap id="NotificationResultMap" type="org.example.backend.entity.Notification">
+        <id property="notificationId" column="notification_id"/>
+        <result property="type" column="type"/>
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+        <result property="relatedId" column="related_id"/>
+        <result property="isRead" column="is_read"/>
+        <result property="createTime" column="created_at"/>
+        <association property="receiver" javaType="org.example.backend.entity.User">
+            <id property="userId" column="user_id"/>
+        </association>
+    </resultMap>
+
+    <insert id="insert" parameterType="org.example.backend.entity.Notification"
+            useGeneratedKeys="true" keyProperty="notificationId" keyColumn="notification_id">
+        INSERT INTO notification (user_id, type, title, content, related_id, is_read)
+        VALUES (#{receiver.userId}, #{type}, #{title}, #{content}, #{relatedId}, #{isRead})
+    </insert>
+
+    <select id="findById" resultMap="NotificationResultMap">
+        SELECT notification_id, user_id, type, title, content, related_id, is_read, created_at
+        FROM notification
+        WHERE notification_id = #{notificationId}
+    </select>
+
+    <select id="findByUserId" resultMap="NotificationResultMap">
+        SELECT notification_id, user_id, type, title, content, related_id, is_read, created_at
+        FROM notification
+        WHERE user_id = #{userId}
+        ORDER BY created_at DESC
+    </select>
+
+    <update id="markRead">
+        UPDATE notification SET is_read = 1 WHERE notification_id = #{notificationId}
+    </update>
+
+    <update id="markAllRead">
+        UPDATE notification SET is_read = 1 WHERE user_id = #{userId}
+    </update>
+</mapper>

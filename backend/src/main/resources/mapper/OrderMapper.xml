@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.backend.mapper.OrderMapper">
+    <resultMap id="OrderResultMap" type="org.example.backend.entity.Order">
+        <id property="orderId" column="order_id"/>
+        <result property="status" column="order_status"/>
+        <result property="acceptedAt" column="accepted_at"/>
+        <result property="completedAt" column="completed_at"/>
+        <result property="confirmDeadline" column="confirm_deadline"/>
+        <association property="task" javaType="org.example.backend.entity.Task">
+            <id property="taskId" column="task_id"/>
+            <result property="title" column="task_title"/>
+            <result property="description" column="task_description"/>
+            <result property="category" column="task_category"/>
+            <result property="reward" column="task_reward"/>
+            <result property="status" column="task_status"/>
+        </association>
+        <association property="demander" javaType="org.example.backend.entity.User">
+            <id property="userId" column="requester_id"/>
+            <result property="nickname" column="requester_nickname"/>
+            <result property="phone" column="requester_phone"/>
+            <result property="avatarUrl" column="requester_avatar_url"/>
+        </association>
+        <association property="provider" javaType="org.example.backend.entity.User">
+            <id property="userId" column="provider_id"/>
+            <result property="nickname" column="provider_nickname"/>
+            <result property="phone" column="provider_phone"/>
+            <result property="avatarUrl" column="provider_avatar_url"/>
+        </association>
+    </resultMap>
+
+    <insert id="insert" parameterType="org.example.backend.entity.Order"
+            useGeneratedKeys="true" keyProperty="orderId" keyColumn="order_id">
+        INSERT INTO task_order (task_id, requester_id, provider_id, status, accepted_at, confirm_deadline)
+        VALUES (#{task.taskId}, #{demander.userId}, #{provider.userId}, #{status}, #{acceptedAt}, #{confirmDeadline})
+    </insert>
+
+    <sql id="OrderSelectColumns">
+        o.order_id, o.status AS order_status, o.accepted_at, o.completed_at, o.confirm_deadline,
+        t.task_id, t.title AS task_title, t.description AS task_description,
+        t.category AS task_category, t.reward AS task_reward, t.status AS task_status,
+        requester.user_id AS requester_id, requester.nickname AS requester_nickname,
+        requester.phone AS requester_phone, requester.avatar_url AS requester_avatar_url,
+        provider.user_id AS provider_id, provider.nickname AS provider_nickname,
+        provider.phone AS provider_phone, provider.avatar_url AS provider_avatar_url
+    </sql>
+
+    <select id="findById" resultMap="OrderResultMap">
+        SELECT <include refid="OrderSelectColumns"/>
+        FROM task_order o
+        JOIN task t ON t.task_id = o.task_id
+        JOIN users requester ON requester.user_id = o.requester_id
+        JOIN users provider ON provider.user_id = o.provider_id
+        WHERE o.order_id = #{orderId}
+    </select>
+
+    <select id="findByTaskId" resultMap="OrderResultMap">
+        SELECT <include refid="OrderSelectColumns"/>
+        FROM task_order o
+        JOIN task t ON t.task_id = o.task_id
+        JOIN users requester ON requester.user_id = o.requester_id
+        JOIN users provider ON provider.user_id = o.provider_id
+        WHERE o.task_id = #{taskId}
+        ORDER BY o.created_at DESC
+        LIMIT 1
+    </select>
+
+    <select id="findByUserId" resultMap="OrderResultMap">
+        SELECT <include refid="OrderSelectColumns"/>
+        FROM task_order o
+        JOIN task t ON t.task_id = o.task_id
+        JOIN users requester ON requester.user_id = o.requester_id
+        JOIN users provider ON provider.user_id = o.provider_id
+        WHERE 1 = 1
+        <choose>
+            <when test="role == 'requester'">AND o.requester_id = #{userId}</when>
+            <when test="role == 'provider'">AND o.provider_id = #{userId}</when>
+            <otherwise>AND (o.requester_id = #{userId} OR o.provider_id = #{userId})</otherwise>
+        </choose>
+        <if test="status != null">AND o.status = #{status}</if>
+        ORDER BY o.created_at DESC
+    </select>
+
+    <update id="updateStatus">
+        UPDATE task_order SET status = #{status} WHERE order_id = #{orderId}
+    </update>
+
+    <update id="updateCompletedAt">
+        UPDATE task_order
+        SET status = #{status}, completed_at = #{completedAt}
+        WHERE order_id = #{orderId}
+    </update>
+</mapper>

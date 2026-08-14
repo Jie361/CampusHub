@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.backend.mapper.UserMapper">
+    <resultMap id="UserResultMap" type="org.example.backend.entity.User">
+        <id property="userId" column="user_id"/>
+        <result property="phone" column="phone"/>
+        <result property="studentId" column="student_id"/>
+        <result property="passwordHash" column="password_hash"/>
+        <result property="nickname" column="nickname"/>
+        <result property="avatarUrl" column="avatar_url"/>
+        <result property="creditScore" column="credit_score"/>
+        <result property="role" column="role"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="org.example.backend.entity.User"
+            useGeneratedKeys="true" keyProperty="userId" keyColumn="user_id">
+        INSERT INTO users (student_id, phone, nickname, password_hash, avatar_url, role, credit_score)
+        VALUES (#{studentId}, #{phone}, #{nickname}, #{passwordHash}, #{avatarUrl}, #{role}, #{creditScore})
+    </insert>
+
+    <select id="findById" resultMap="UserResultMap">
+        SELECT user_id, phone, student_id, password_hash, nickname, avatar_url, credit_score, role
+        FROM users
+        WHERE user_id = #{userId}
+    </select>
+
+    <select id="findByStudentId" resultMap="UserResultMap">
+        SELECT user_id, phone, student_id, password_hash, nickname, avatar_url, credit_score, role
+        FROM users
+        WHERE student_id = #{studentId}
+    </select>
+
+    <select id="findByPhone" resultMap="UserResultMap">
+        SELECT user_id, phone, student_id, password_hash, nickname, avatar_url, credit_score, role
+        FROM users
+        WHERE phone = #{phone}
+    </select>
+
+    <update id="updateProfile">
+        UPDATE users
+        <set>
+            <if test="nickname != null and nickname != ''">nickname = #{nickname},</if>
+            <if test="avatarUrl != null">avatar_url = #{avatarUrl},</if>
+        </set>
+        WHERE user_id = #{userId}
+    </update>
+
+    <update id="updateCreditScore">
+        UPDATE users
+        SET credit_score = credit_score + #{delta}
+        WHERE user_id = #{userId}
+    </update>
+</mapper>

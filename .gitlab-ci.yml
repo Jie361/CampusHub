@@ -1,0 +1,61 @@
+stages:
+  - test
+  - build
+
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+  MAVEN_CLI_OPTS: "-B -ntp -s $CI_PROJECT_DIR/.mvn/settings.xml -DtrimStackTrace=false"
+
+unit-test:
+  stage: test
+  image: maven:3.9.9-eclipse-temurin-17
+  interruptible: true
+  timeout: 10 minutes
+  cache:
+    key: maven-cache-v2
+    paths:
+      - .m2/repository
+  script:
+    - cd backend
+    - mvn --version
+    - mvn $MAVEN_CLI_OPTS verify
+  artifacts:
+    when: always
+    reports:
+      junit:
+        - backend/target/surefire-reports/TEST-*.xml
+    paths:
+      - backend/target/*.jar
+      - backend/target/site/jacoco/
+      - backend/target/surefire-reports/
+    expire_in: 1 week
+
+frontend-check:
+  stage: test
+  image: node:20
+  cache:
+    key: node-cache
+    paths:
+      - frontend/.npm/
+  script:
+    - cd frontend
+    - npm ci --cache .npm --prefer-offline --no-audit --no-fund
+    - npm run lint:check
+
+frontend-build:
+  stage: build
+  image: node:20
+  cache:
+    key: node-cache
+    paths:
+      - frontend/.npm/
+  script:
+    - cd frontend
+    - npm ci --cache .npm --prefer-offline --no-audit --no-fund
+    - npm run build
+  artifacts:
+    paths:
+      - frontend/dist/
+    expire_in: 1 week
+  needs:
+    - frontend-check

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.backend.mapper.TaskMapper">
+    <resultMap id="TaskResultMap" type="org.example.backend.entity.Task">
+        <id property="taskId" column="task_id"/>
+        <result property="title" column="title"/>
+        <result property="description" column="description"/>
+        <result property="category" column="category"/>
+        <result property="tags" column="tags" typeHandler="org.example.backend.util.StringListTypeHandler"/>
+        <result property="location" column="location"/>
+        <result property="expectedTime" column="expected_time"/>
+        <result property="reward" column="reward"/>
+        <result property="status" column="status"/>
+        <result property="createTime" column="created_at"/>
+        <association property="publisher" javaType="org.example.backend.entity.User">
+            <id property="userId" column="publisher_id"/>
+            <result property="nickname" column="publisher_nickname"/>
+            <result property="avatarUrl" column="publisher_avatar_url"/>
+            <result property="creditScore" column="publisher_credit_score"/>
+        </association>
+    </resultMap>
+
+    <insert id="insert" parameterType="org.example.backend.entity.Task"
+            useGeneratedKeys="true" keyProperty="taskId" keyColumn="task_id">
+        INSERT INTO task (publisher_id, title, description, category, tags, location, expected_time, reward, status)
+        VALUES (#{publisher.userId}, #{title}, #{description}, #{category},
+                #{tags,typeHandler=org.example.backend.util.StringListTypeHandler},
+                #{location}, #{expectedTime}, #{reward}, #{status})
+    </insert>
+
+    <select id="findById" resultMap="TaskResultMap">
+        SELECT t.task_id, t.publisher_id, t.title, t.description, t.category, t.tags, t.location,
+               t.expected_time, t.reward, t.status, t.created_at,
+               u.nickname AS publisher_nickname,
+               u.avatar_url AS publisher_avatar_url,
+               u.credit_score AS publisher_credit_score
+        FROM task t
+        JOIN users u ON u.user_id = t.publisher_id
+        WHERE t.task_id = #{taskId} AND t.is_deleted = 0
+    </select>
+
+    <select id="listByCondition" resultMap="TaskResultMap">
+        SELECT t.task_id, t.publisher_id, t.title, t.description, t.category, t.tags, t.location,
+               t.expected_time, t.reward, t.status, t.created_at,
+               u.nickname AS publisher_nickname,
+               u.avatar_url AS publisher_avatar_url,
+               u.credit_score AS publisher_credit_score
+        FROM task t
+        JOIN users u ON u.user_id = t.publisher_id
+        WHERE t.is_deleted = 0
+        <if test="category != null">AND t.category = #{category}</if>
+        <if test="status != null">AND t.status = #{status}</if>
+        <if test="keyword != null and keyword != ''">
+            AND (t.title LIKE CONCAT('%', #{keyword}, '%') OR t.description LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY t.created_at DESC
+    </select>
+
+    <update id="updateStatus">
+        UPDATE task SET status = #{status} WHERE task_id = #{taskId} AND is_deleted = 0
+    </update>
+
+    <update id="updateTask" parameterType="org.example.backend.entity.Task">
+        UPDATE task
+        <set>
+            <if test="title != null and title != ''">title = #{title},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="category != null">category = #{category},</if>
+            <if test="tags != null">tags = #{tags,typeHandler=org.example.backend.util.StringListTypeHandler},</if>
+            <if test="location != null">location = #{location},</if>
+            <if test="expectedTime != null">expected_time = #{expectedTime},</if>
+            <if test="reward != null">reward = #{reward},</if>
+        </set>
+        WHERE task_id = #{taskId} AND is_deleted = 0
+    </update>
+
+    <update id="softDelete">
+        UPDATE task SET is_deleted = 1 WHERE task_id = #{taskId}
+    </update>
+</mapper>

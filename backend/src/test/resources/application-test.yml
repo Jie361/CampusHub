@@ -1,0 +1,29 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:campushub;MODE=MySQL;DATABASE_TO_UPPER=false;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+
+mybatis:
+  mapper-locations: classpath*:mapper/*.xml
+  type-aliases-package: org.example.backend.entity
+  configuration:
+    map-underscore-to-camel-case: true
+
+jwt:
+  secret: CampusHubTestJwtSecretForUnitAndIntegrationTests123456
+  expiration: 7200
+
+cors:
+  allowed-origins: http://localhost:5173
+
+logging:
+  level:
+    root: WARN
+    org.example.backend: INFO
+    org.springframework: WARN
