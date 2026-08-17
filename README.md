@@ -4,7 +4,11 @@
 
 CampusHub 是一个面向高校学生的校园互助服务平台，覆盖用户认证、需求发布与接单、订单状态流转、评价与信用、站内通知等核心闭环。它用于解决校园互助信息分散、匹配效率低和履约过程不可追踪的问题。
 
-本仓库是白雅洁（学号 241880658）的个人项目提交版本。本人独立负责最终版本的需求取舍、架构设计、前后端实现、测试、文档整理和发布。`docs/` 中保留的早期团队课程材料仅作为需求、设计和迭代来源记录，不表示本次个人提交有其他开发者。
+## 个人提交声明
+
+- 唯一提交者与维护者：白雅洁（学号 241880658）。
+- 本仓库是个人期末项目，不存在团队共同提交者；最终规格、计划、代码整合、测试、交付文档与版本发布由本人负责。
+- 本次评测以根目录的 `SPEC.md`、`PLAN.md`、`SPEC_PROCESS.md`、`AGENT_LOG.md`、`REFLECTION.md`、源代码和 CI/分发配置为准。
 
 ## 功能模块
 
@@ -25,7 +29,6 @@ CampusHub 是一个面向高校学生的校园互助服务平台，覆盖用户�
 CampusHub/
 ├── backend/                 Spring Boot API、数据库脚本和自动化测试
 ├── frontend/                Vue 3 WebUI
-├── docs/                    需求、架构、实现、测试和 AI 协作过程材料
 ├── .github/workflows/       GitHub Actions 持续集成
 ├── Dockerfile               前后端一体化容器镜像构建
 ├── compose.yaml             应用与 MySQL 的本地容器编排
@@ -124,6 +127,10 @@ npm run build
 
 密码只保存为 BCrypt 哈希；JWT 密钥和数据库凭据通过环境变量注入。`.env`、日志和构建产物均由 `.gitignore` 排除，容器内应用使用非 root 用户运行。生产环境应使用密钥管理服务、HTTPS、独立的最小权限数据库账号和随机 JWT 密钥。本项目不包含短信、支付或真实校园身份校验接口，也不要将演示账号用于真实业务。
 
+## 第三方依赖与许可
+
+项目依赖均通过 Maven Central 或 npm 锁文件获取，不复制第三方项目源码。主要依赖包括 Spring Boot、MyBatis（Apache License 2.0）以及 Vue、Vite、Element Plus、Pinia、Axios（MIT License）；完整版本以 `backend/pom.xml` 和 `frontend/package-lock.json` 为准。基础镜像来自 Docker 官方镜像库，分别为 Node、Maven、Eclipse Temurin 和 MySQL，使用时应同时遵守各镜像及其所含软件的许可证。
+
 ## 已知限制
 
 - 当前为单体应用，通知仅为站内通知，没有短信、邮件或消息队列。
@@ -133,4 +140,4 @@ npm run build
 
 ## 提交物索引
 
-最终交付文档位于仓库根目录：`SPEC.md`、`PLAN.md`、`SPEC_PROCESS.md`、`AGENT_LOG.md`、`REFLECTION.md`。阶段性证据位于 `docs/`，其中包括调研、需求、架构决策、API 与数据库设计、Bug 修复、测试覆盖率和 CI/CD 运行记录。
+最终交付文档位于仓库根目录：`SPEC.md`、`PLAN.md`、`SPEC_PROCESS.md`、`AGENT_LOG.md`、`REFLECTION.md`。自动化验证证据由 GitHub Actions 保留，发布交付物由 GitHub Releases 提供。

@@ -9,6 +9,6 @@
 | 2026-05 T3 | test-driven-development：先验证服务规则 | 审阅并修正状态迁移、认证边界 | 后端测试 |
 | 2026-06 T4 | requesting-code-review：检查 API/UI 联调 | 本人处理错误提示、跨域和构建问题 | 前端 lint/build |
 | 2026-08 T5 | finishing：冷启动和交付审查 | 改写团队叙述为个人项目，移除默认 DB 密码 | 提交版文档 |
-| 2026-08-17 T6 | 评测修复、TDD 与 verification：逐项核对最终交付清单 | 根据失败项新增容器分发和 GitHub CI；先用冷启动复现 WebUI 401，再增加失败测试并收窄鉴权放行范围；基于既有 P1-P4 记录整理反思 | 48 个后端测试、前端 lint/build、Docker 构建与 MySQL 冷启动全部通过；准备 `v1.0.0` Release |
+| 2026-08-17 T6 | 评测修复、TDD 与 verification：逐项核对最终交付清单 | 根据失败项新增容器分发和 GitHub CI；先用冷启动复现 WebUI 401，再增加失败测试并收窄鉴权放行范围；基于本人既有记录整理反思 | 48 个后端测试、前端 lint/build、Docker 构建与 MySQL 冷启动全部通过；准备 `v1.0.0` Release |
 
 经验：AI 生成的 CRUD 需要用业务状态和安全边界复核；明确输入、输出和失败测试比单纯增加代码量更有效。

@@ -9,4 +9,3 @@
 **/*.log
 .env
 .env.*
-docs
