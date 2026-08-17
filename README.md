@@ -36,7 +36,7 @@ CampusHub/
 ├── SPEC.md                  个人项目规格
 ├── PLAN.md                  实施计划
 ├── SPEC_PROCESS.md          规格与计划形成过程
-├── AGENT_LOG.md             AI 辅助开发过程记录
+├── AGENT_LOG.md             开发过程与人工干预记录
 └── REFLECTION.md            个人反思报告
 ```
 
