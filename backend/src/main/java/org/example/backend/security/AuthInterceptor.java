@@ -60,12 +60,28 @@ public class AuthInterceptor implements HandlerInterceptor {
             return true;
         }
         if ("GET".equalsIgnoreCase(method)) {
-            return "/tasks".equals(path)
+            return isFrontendEndpoint(path)
+                    || "/tasks".equals(path)
                     || path.matches("/tasks/\\d+")
                     || "/api/task/list".equals(path)
                     || path.matches("/api/task/detail/\\d+");
         }
         return false;
+    }
+
+    private boolean isFrontendEndpoint(final String path) {
+        return "/".equals(path)
+                || "/index.html".equals(path)
+                || "/favicon.svg".equals(path)
+                || "/icons.svg".equals(path)
+                || path.startsWith("/assets/")
+                || "/login".equals(path)
+                || "/register".equals(path)
+                || "/profile".equals(path)
+                || "/notification".equals(path)
+                || path.startsWith("/demand/")
+                || path.startsWith("/order/")
+                || path.startsWith("/review/");
     }
 
     @Override

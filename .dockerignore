@@ -1,0 +1,12 @@
+.git
+.github
+.gitlab-ci.yml
+.vscode
+**/.DS_Store
+**/node_modules
+**/dist
+**/target
+**/*.log
+.env
+.env.*
+docs
